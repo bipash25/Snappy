@@ -1,0 +1,508 @@
+/* Snappy IDE - Main Application Styles */
+
+/* CSS Reset and Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text, #cccccc);
+  background-color: var(--color-bg, #1e1e1e);
+  overflow: hidden;
+}
+
+#root {
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Application Container */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  background-color: var(--color-bg, #1e1e1e);
+  color: var(--color-text, #cccccc);
+  overflow: hidden;
+}
+
+/* Main Content Area */
+.main-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Editor Container */
+.editor-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--color-editor-bg, #1e1e1e);
+  overflow: hidden;
+}
+
+/* Welcome Screen */
+.welcome-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background-color: var(--color-editor-bg, #1e1e1e);
+  color: var(--color-text-secondary, #969696);
+  text-align: center;
+  padding: 40px;
+}
+
+.welcome-screen h1 {
+  font-size: 28px;
+  font-weight: 300;
+  margin-bottom: 12px;
+  color: var(--color-text, #cccccc);
+}
+
+.welcome-screen p {
+  font-size: 16px;
+  margin-bottom: 24px;
+  opacity: 0.8;
+}
+
+.welcome-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.welcome-actions button {
+  padding: 12px 24px;
+  background-color: var(--color-button-primary, #0e639c);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.welcome-actions button:hover {
+  background-color: var(--color-button-primary-hover, #1177bb);
+}
+
+.welcome-actions button:last-child {
+  background-color: transparent;
+  border: 1px solid var(--color-border, #3e3e42);
+  color: var(--color-text, #cccccc);
+}
+
+.welcome-actions button:last-child:hover {
+  background-color: var(--color-button-hover, #2a2d2e);
+}
+
+/* Allotment Panel Overrides */
+.split-view-container .allotment {
+  height: 100%;
+}
+
+.split-view-container .allotment > .allotment-pane {
+  background-color: var(--color-panel-bg, #252526);
+}
+
+/* Scrollbar Styles */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-scrollbar-thumb, #424242);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-scrollbar-thumb-hover, #4f4f4f);
+}
+
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+/* Firefox Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar-thumb, #424242) transparent;
+}
+
+/* Focus Styles */
+*:focus {
+  outline: 2px solid var(--color-focus, #0078d4);
+  outline-offset: -2px;
+}
+
+*:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Selection Styles */
+::selection {
+  background-color: var(--color-selection, #264f78);
+  color: var(--color-selection-text, #ffffff);
+}
+
+::-moz-selection {
+  background-color: var(--color-selection, #264f78);
+  color: var(--color-selection-text, #ffffff);
+}
+
+/* Button Base Styles */
+button {
+  font-family: inherit;
+  font-size: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Input Base Styles */
+input, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  background-color: var(--color-input-bg, #3c3c3c);
+  border: 1px solid var(--color-input-border, #3e3e42);
+  color: var(--color-input-text, #cccccc);
+  border-radius: 3px;
+  padding: 6px 8px;
+}
+
+input:focus, textarea:focus {
+  border-color: var(--color-focus, #0078d4);
+  outline: none;
+}
+
+/* Loading Animation */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+/* Fade Animation */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.fade-in {
+  animation: fadeIn 0.2s ease-in;
+}
+
+.fade-out {
+  animation: fadeOut 0.2s ease-out;
+}
+
+/* Slide Animation */
+@keyframes slideInFromRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes slideInFromLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.slide-in-right {
+  animation: slideInFromRight 0.3s ease-out;
+}
+
+.slide-in-left {
+  animation: slideInFromLeft 0.3s ease-out;
+}
+
+/* Dark Theme Variables (Default) */
+:root {
+  --color-bg: #1e1e1e;
+  --color-text: #cccccc;
+  --color-text-secondary: #969696;
+  --color-panel-bg: #252526;
+  --color-editor-bg: #1e1e1e;
+  --color-border: #3e3e42;
+  --color-button-primary: #0e639c;
+  --color-button-primary-hover: #1177bb;
+  --color-button-hover: #2a2d2e;
+  --color-input-bg: #3c3c3c;
+  --color-input-border: #3e3e42;
+  --color-input-text: #cccccc;
+  --color-focus: #0078d4;
+  --color-selection: #264f78;
+  --color-selection-text: #ffffff;
+  --color-scrollbar-thumb: #424242;
+  --color-scrollbar-thumb-hover: #4f4f4f;
+  --color-error: #f44747;
+  --color-warning: #ffcc02;
+  --color-success: #4CAF50;
+  --color-info: #0078d4;
+}
+
+/* Light Theme Variables */
+[data-theme="light"] {
+  --color-bg: #ffffff;
+  --color-text: #383838;
+  --color-text-secondary: #717171;
+  --color-panel-bg: #f3f3f3;
+  --color-editor-bg: #ffffff;
+  --color-border: #e5e5e5;
+  --color-button-primary: #0078d4;
+  --color-button-primary-hover: #106ebe;
+  --color-button-hover: #e8e8e8;
+  --color-input-bg: #ffffff;
+  --color-input-border: #cccccc;
+  --color-input-text: #383838;
+  --color-focus: #0078d4;
+  --color-selection: #0078d4;
+  --color-selection-text: #ffffff;
+  --color-scrollbar-thumb: #c1c1c1;
+  --color-scrollbar-thumb-hover: #a1a1a1;
+  --color-error: #d13438;
+  --color-warning: #ca5010;
+  --color-success: #107c10;
+  --color-info: #0078d4;
+}
+
+/* High Contrast Theme Variables */
+[data-theme="high-contrast"] {
+  --color-bg: #000000;
+  --color-text: #ffffff;
+  --color-text-secondary: #cccccc;
+  --color-panel-bg: #000000;
+  --color-editor-bg: #000000;
+  --color-border: #ffffff;
+  --color-button-primary: #ffffff;
+  --color-button-primary-hover: #cccccc;
+  --color-button-hover: #333333;
+  --color-input-bg: #000000;
+  --color-input-border: #ffffff;
+  --color-input-text: #ffffff;
+  --color-focus: #ffffff;
+  --color-selection: #ffffff;
+  --color-selection-text: #000000;
+  --color-scrollbar-thumb: #ffffff;
+  --color-scrollbar-thumb-hover: #cccccc;
+  --color-error: #ff6b6b;
+  --color-warning: #ffd93d;
+  --color-success: #6bcf7f;
+  --color-info: #74c0fc;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .app {
+    font-size: 13px;
+  }
+  
+  .welcome-screen h1 {
+    font-size: 24px;
+  }
+  
+  .welcome-screen p {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app {
+    font-size: 12px;
+  }
+  
+  .welcome-screen {
+    padding: 20px;
+  }
+  
+  .welcome-screen h1 {
+    font-size: 20px;
+  }
+  
+  .welcome-screen p {
+    font-size: 13px;
+  }
+  
+  .welcome-actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 200px;
+  }
+  
+  .welcome-actions button {
+    width: 100%;
+  }
+}
+
+/* Accessibility Improvements */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-contrast: high) {
+  :root {
+    --color-border: #ffffff;
+    --color-focus: #ffffff;
+  }
+  
+  [data-theme="light"] {
+    --color-border: #000000;
+    --color-focus: #000000;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .app {
+    background: white;
+    color: black;
+  }
+  
+  .welcome-screen,
+  .toolbar,
+  .file-explorer,
+  .editor-tabs,
+  .terminal {
+    display: none;
+  }
+  
+  .main-content {
+    flex-direction: column;
+  }
+  
+  .editor-container {
+    background: white;
+    color: black;
+  }
+}
+
+/* Performance Optimizations */
+.app {
+  contain: layout style paint;
+}
+
+.main-content {
+  contain: layout;
+}
+
+.editor-container {
+  contain: layout;
+}
+
+/* Dark Mode Media Query Support */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    /* Use default dark theme variables */
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --color-bg: #ffffff;
+    --color-text: #383838;
+    --color-text-secondary: #717171;
+    --color-panel-bg: #f3f3f3;
+    --color-editor-bg: #ffffff;
+    --color-border: #e5e5e5;
+  }
+}
+
+/* Custom Properties for Dynamic Theming */
+.app[data-compact="true"] {
+  font-size: 12px;
+}
+
+.app[data-large-text="true"] {
+  font-size: 16px;
+}
+
+/* Loading State */
+.app-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: var(--color-bg, #1e1e1e);
+  color: var(--color-text, #cccccc);
+}
+
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-border, #3e3e42);
+  border-top: 3px solid var(--color-button-primary, #0e639c);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* Error Boundary Styles */
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 40px;
+  background-color: var(--color-bg, #1e1e1e);
+  color: var(--color-error, #f44747);
+  text-align: center;
+}
+
+.error-boundary h1 {
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.error-boundary p {
+  font-size: 14px;
+  margin-bottom: 24px;
+  opacity: 0.8;
+}
+
+.error-boundary button {
+  padding: 8px 16px;
+  background-color: var(--color-button-primary, #0e639c);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.error-boundary button:hover {
+  background-color: var(--color-button-primary-hover, #1177bb);
+}

@@ -1,0 +1,248 @@
+/* Status Bar Component Styles */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  background-color: var(--color-statusbar-bg, #007acc);
+  color: var(--color-statusbar-text, #ffffff);
+  font-size: 12px;
+  font-weight: 400;
+  padding: 0 8px;
+  border-top: 1px solid var(--color-border, #3e3e42);
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.status-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.status-left {
+  flex: 0 0 auto;
+}
+
+.status-center {
+  flex: 1 1 auto;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.status-right {
+  flex: 0 0 auto;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  transition: background-color 0.15s ease;
+  cursor: default;
+  min-width: 0;
+}
+
+.status-item:hover {
+  background-color: var(--color-statusbar-item-hover, rgba(255, 255, 255, 0.1));
+}
+
+.status-text {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-separator {
+  width: 1px;
+  height: 12px;
+  background-color: var(--color-statusbar-separator, rgba(255, 255, 255, 0.2));
+  margin: 0 4px;
+}
+
+/* Status Icons */
+.status-success {
+  color: var(--color-success, #4CAF50);
+}
+
+.status-error {
+  color: var(--color-error, #f44747);
+}
+
+.status-warning {
+  color: var(--color-warning, #ffcc02);
+}
+
+.status-idle {
+  color: var(--color-statusbar-text, #ffffff);
+  opacity: 0.7;
+}
+
+/* Language Icons */
+.lang-c {
+  color: #00599c;
+}
+
+.lang-cpp {
+  color: #00599c;
+}
+
+.lang-python {
+  color: #3776ab;
+}
+
+.lang-javascript {
+  color: #f7df1e;
+}
+
+.lang-html {
+  color: #e34c26;
+}
+
+.lang-css {
+  color: #1572b6;
+}
+
+/* File Dirty Indicator */
+.file-dirty-indicator {
+  color: var(--color-warning, #ffcc02);
+  font-weight: bold;
+  margin-left: 2px;
+}
+
+/* Spinning Animation for Compilation */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .status-bar {
+    font-size: 11px;
+  }
+  
+  .status-center {
+    gap: 6px;
+  }
+  
+  .status-item {
+    padding: 1px 4px;
+    gap: 3px;
+  }
+}
+
+@media (max-width: 768px) {
+  .status-bar {
+    font-size: 10px;
+    height: 22px;
+  }
+  
+  .status-center {
+    display: none;
+  }
+  
+  .status-left,
+  .status-right {
+    gap: 4px;
+  }
+  
+  .status-item {
+    padding: 1px 3px;
+    gap: 2px;
+  }
+  
+  .status-separator {
+    margin: 0 2px;
+  }
+}
+
+/* Theme-specific Overrides */
+[data-theme="light"] {
+  --color-statusbar-bg: #007acc;
+  --color-statusbar-text: #ffffff;
+  --color-statusbar-item-hover: rgba(255, 255, 255, 0.1);
+  --color-statusbar-separator: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="dark"] {
+  --color-statusbar-bg: #007acc;
+  --color-statusbar-text: #ffffff;
+  --color-statusbar-item-hover: rgba(255, 255, 255, 0.1);
+  --color-statusbar-separator: rgba(255, 255, 255, 0.2);
+}
+
+[data-theme="high-contrast"] {
+  --color-statusbar-bg: #000000;
+  --color-statusbar-text: #ffffff;
+  --color-statusbar-item-hover: #333333;
+  --color-statusbar-separator: #ffffff;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: none;
+  }
+  
+  .status-item {
+    transition: none;
+  }
+}
+
+/* Focus Styles for Keyboard Navigation */
+.status-item:focus {
+  outline: 2px solid var(--color-focus, #ffffff);
+  outline-offset: -2px;
+}
+
+/* Clickable Status Items */
+.status-item.clickable {
+  cursor: pointer;
+}
+
+.status-item.clickable:hover {
+  background-color: var(--color-statusbar-item-hover, rgba(255, 255, 255, 0.15));
+}
+
+.status-item.clickable:active {
+  background-color: var(--color-statusbar-item-active, rgba(255, 255, 255, 0.2));
+}
+
+/* Custom Status Colors */
+.status-item.compiling {
+  background-color: rgba(255, 204, 2, 0.15);
+}
+
+.status-item.success {
+  background-color: rgba(76, 175, 80, 0.15);
+}
+
+.status-item.error {
+  background-color: rgba(244, 71, 71, 0.15);
+}
+
+/* Overflow Handling */
+.status-bar .status-text {
+  max-width: 200px;
+}
+
+.status-center .status-text {
+  max-width: 150px;
+}
+
+.status-right .status-text {
+  max-width: 100px;
+}

@@ -1,0 +1,394 @@
+/* Toolbar Component Styles */
+.toolbar {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  background-color: var(--color-toolbar-bg, #3c3c3c);
+  border-bottom: 1px solid var(--color-border, #3e3e42);
+  height: 48px;
+  min-height: 48px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  user-select: none;
+  position: relative;
+  z-index: 100;
+}
+
+/* Toolbar Sections */
+.toolbar-section {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.toolbar-section.file-operations {
+  gap: 8px;
+}
+
+.toolbar-section.compilation {
+  margin-left: 8px;
+}
+
+.toolbar-section.right-controls {
+  gap: 8px;
+}
+
+/* Toolbar Spacer */
+.toolbar-spacer {
+  flex: 1;
+}
+
+/* Toolbar Separators */
+.toolbar-separator {
+  width: 1px;
+  height: 24px;
+  background-color: var(--color-border, #3e3e42);
+  margin: 0 12px;
+}
+
+.toolbar-subseparator {
+  width: 1px;
+  height: 16px;
+  background-color: var(--color-border-subtle, #4a4a4a);
+  margin: 0 4px;
+}
+
+/* Toolbar Buttons */
+.toolbar-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: none;
+  border: none;
+  color: var(--color-toolbar-text, #cccccc);
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  min-height: 32px;
+}
+
+.toolbar-button:hover:not(:disabled) {
+  background-color: var(--color-toolbar-button-hover, #404040);
+  color: var(--color-toolbar-text-hover, #ffffff);
+}
+
+.toolbar-button:active:not(:disabled) {
+  background-color: var(--color-toolbar-button-active, #4a4a4a);
+  transform: translateY(1px);
+}
+
+.toolbar-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Button Variants */
+.toolbar-button.primary {
+  background-color: var(--color-button-primary, #0e639c);
+  color: white;
+}
+
+.toolbar-button.primary:hover:not(:disabled) {
+  background-color: var(--color-button-primary-hover, #1177bb);
+}
+
+.toolbar-button.icon-only {
+  padding: 6px 8px;
+  min-width: 32px;
+  justify-content: center;
+}
+
+.toolbar-button.compile-button {
+  background-color: var(--color-success, #4CAF50);
+  color: white;
+  font-weight: 500;
+  padding: 8px 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.toolbar-button.compile-button:hover:not(:disabled) {
+  background-color: var(--color-success-hover, #45a049);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.toolbar-button.compile-button.compiling {
+  background-color: var(--color-warning, #ff9800);
+  cursor: not-allowed;
+}
+
+.toolbar-button.compile-button.compiling:hover {
+  background-color: var(--color-warning, #ff9800);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Button Text */
+.button-text {
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* Stop Icon Animation */
+.stop-icon {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* More Menu */
+.more-menu-container {
+  position: relative;
+}
+
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: transparent;
+  z-index: 999;
+}
+
+.more-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  background-color: var(--color-menu-bg, #3c3c3c);
+  border: 1px solid var(--color-menu-border, #454545);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  padding: 4px 0;
+  min-width: 180px;
+  z-index: 1000;
+  font-size: 13px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--color-menu-text, #cccccc);
+  transition: background-color 0.15s ease;
+}
+
+.menu-item:hover {
+  background-color: var(--color-menu-hover, #094771);
+  color: var(--color-menu-hover-text, #ffffff);
+}
+
+.menu-shortcut {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--color-text-secondary, #969696);
+  font-family: monospace;
+}
+
+.menu-separator {
+  height: 1px;
+  background-color: var(--color-menu-separator, #454545);
+  margin: 4px 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .toolbar {
+    padding: 6px 12px;
+    height: 44px;
+    min-height: 44px;
+  }
+  
+  .toolbar-section.file-operations {
+    gap: 4px;
+  }
+  
+  .toolbar-button {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  
+  .toolbar-button.compile-button {
+    padding: 6px 12px;
+  }
+  
+  .button-text {
+    display: none;
+  }
+  
+  .toolbar-button.primary .button-text,
+  .toolbar-button.compile-button .button-text {
+    display: inline;
+  }
+  
+  .toolbar-separator {
+    margin: 0 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .toolbar {
+    padding: 4px 8px;
+  }
+  
+  .toolbar-section.edit-operations {
+    display: none;
+  }
+  
+  .button-text {
+    display: none;
+  }
+  
+  .toolbar-button {
+    padding: 4px 6px;
+    min-width: 28px;
+  }
+  
+  .toolbar-button.compile-button {
+    padding: 6px 10px;
+  }
+  
+  .toolbar-separator {
+    margin: 0 6px;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .toolbar {
+    border-bottom: 2px solid var(--color-border, #3e3e42);
+  }
+  
+  .toolbar-button {
+    border: 1px solid transparent;
+  }
+  
+  .toolbar-button:hover:not(:disabled) {
+    border-color: var(--color-focus, #ffffff);
+  }
+  
+  .toolbar-button.primary {
+    border: 1px solid var(--color-button-primary-border, #1177bb);
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .toolbar-button,
+  .stop-icon {
+    transition: none;
+    animation: none;
+  }
+  
+  .toolbar-button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Focus Styles for Accessibility */
+.toolbar-button:focus {
+  outline: 2px solid var(--color-focus, #0078d4);
+  outline-offset: -2px;
+}
+
+/* Light Theme Variables */
+[data-theme="light"] {
+  --color-toolbar-bg: #f8f8f8;
+  --color-toolbar-text: #383838;
+  --color-toolbar-text-hover: #000000;
+  --color-toolbar-button-hover: #e8e8e8;
+  --color-toolbar-button-active: #d6d6d6;
+  --color-border: #e5e5e5;
+  --color-border-subtle: #d0d0d0;
+  --color-button-primary: #0078d4;
+  --color-button-primary-hover: #106ebe;
+  --color-button-primary-border: #106ebe;
+  --color-success: #107c10;
+  --color-success-hover: #0e6e0e;
+  --color-warning: #ca5010;
+  --color-menu-bg: #ffffff;
+  --color-menu-border: #cccccc;
+  --color-menu-text: #383838;
+  --color-menu-hover: #0078d4;
+  --color-menu-hover-text: #ffffff;
+  --color-menu-separator: #e1e1e1;
+  --color-text-secondary: #717171;
+  --color-focus: #0078d4;
+}
+
+/* Dark Theme Variables (Default) */
+:root {
+  --color-toolbar-bg: #3c3c3c;
+  --color-toolbar-text: #cccccc;
+  --color-toolbar-text-hover: #ffffff;
+  --color-toolbar-button-hover: #404040;
+  --color-toolbar-button-active: #4a4a4a;
+  --color-border: #3e3e42;
+  --color-border-subtle: #4a4a4a;
+  --color-button-primary: #0e639c;
+  --color-button-primary-hover: #1177bb;
+  --color-button-primary-border: #1177bb;
+  --color-success: #4CAF50;
+  --color-success-hover: #45a049;
+  --color-warning: #ff9800;
+  --color-menu-bg: #3c3c3c;
+  --color-menu-border: #454545;
+  --color-menu-text: #cccccc;
+  --color-menu-hover: #094771;
+  --color-menu-hover-text: #ffffff;
+  --color-menu-separator: #454545;
+  --color-text-secondary: #969696;
+  --color-focus: #0078d4;
+}
+
+/* Keyboard Navigation Enhancement */
+.toolbar-button[data-keyboard-nav="true"] {
+  outline: 2px solid var(--color-focus, #0078d4);
+  outline-offset: -2px;
+}
+
+/* Print Styles */
+@media print {
+  .toolbar {
+    display: none;
+  }
+}
+
+/* Toolbar Animation on Load */
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.toolbar {
+  animation: slideDown 0.3s ease-out;
+}
+
+/* Custom Properties for Dynamic Styling */
+.toolbar[data-compact="true"] {
+  height: 36px;
+  min-height: 36px;
+  padding: 4px 12px;
+}
+
+.toolbar[data-compact="true"] .toolbar-button {
+  padding: 4px 8px;
+  min-height: 28px;
+}
+
+.toolbar[data-compact="true"] .button-text {
+  font-size: 12px;
+}

@@ -1,0 +1,340 @@
+/* EditorTabs Component Styles */
+.editor-tabs {
+  display: flex;
+  align-items: center;
+  background-color: var(--color-tabs-bg, #2d2d30);
+  border-bottom: 1px solid var(--color-border, #3e3e42);
+  height: 36px;
+  min-height: 36px;
+  position: relative;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 13px;
+  user-select: none;
+}
+
+.editor-tabs.empty {
+  justify-content: center;
+  color: var(--color-text-secondary, #969696);
+  font-style: italic;
+}
+
+.empty-tabs-message {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* Scroll Buttons */
+.tab-scroll-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 100%;
+  background: none;
+  border: none;
+  color: var(--color-text, #cccccc);
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  transition: background-color 0.15s ease;
+  z-index: 2;
+}
+
+.tab-scroll-button:hover {
+  background-color: var(--color-button-hover, #2a2d2e);
+}
+
+.tab-scroll-button.left {
+  border-right: 1px solid var(--color-border, #3e3e42);
+}
+
+.tab-scroll-button.right {
+  border-left: 1px solid var(--color-border, #3e3e42);
+}
+
+/* Tabs Container */
+.tabs-container {
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 100%;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.tabs-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.tabs-list {
+  display: flex;
+  height: 100%;
+  min-width: min-content;
+}
+
+/* Individual Tab */
+.editor-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  min-width: 120px;
+  max-width: 200px;
+  height: 100%;
+  background-color: var(--color-tab-inactive-bg, #2d2d30);
+  color: var(--color-tab-inactive-text, #969696);
+  border-right: 1px solid var(--color-border, #3e3e42);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.editor-tab:hover {
+  background-color: var(--color-tab-hover-bg, #37373d);
+  color: var(--color-tab-hover-text, #cccccc);
+}
+
+.editor-tab.active {
+  background-color: var(--color-tab-active-bg, #1e1e1e);
+  color: var(--color-tab-active-text, #ffffff);
+  border-bottom: 2px solid var(--color-accent, #0e639c);
+}
+
+.editor-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--color-tab-active-bg, #1e1e1e);
+}
+
+/* Drag States */
+.editor-tab.dragged {
+  opacity: 0.5;
+  transform: rotate(2deg);
+}
+
+.editor-tab.drag-over {
+  background-color: var(--color-drag-over, #094771);
+  transform: scale(1.02);
+}
+
+/* Tab Icon */
+.tab-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.file-icon {
+  transition: color 0.15s ease;
+}
+
+.file-icon.c {
+  color: var(--color-c, #599eff);
+}
+
+.file-icon.cpp,
+.file-icon.cc,
+.file-icon.cxx {
+  color: var(--color-cpp, #f34b7d);
+}
+
+.file-icon.h,
+.file-icon.hpp {
+  color: var(--color-header, #a9b7c6);
+}
+
+.file-icon.txt {
+  color: var(--color-text, #cbcb41);
+}
+
+.file-icon.md {
+  color: var(--color-markdown, #519aba);
+}
+
+.file-icon.js {
+  color: var(--color-javascript, #f7df1e);
+}
+
+.file-icon.py {
+  color: var(--color-python, #3776ab);
+}
+
+.file-icon.default {
+  color: var(--color-icon, #cccccc);
+}
+
+/* Tab Name */
+.tab-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 1;
+  min-width: 0;
+}
+
+/* Dirty Indicator */
+.dirty-indicator {
+  display: flex;
+  align-items: center;
+  margin-left: -2px;
+  margin-right: -4px;
+}
+
+.dirty-dot {
+  color: var(--color-modified, #e2c08d);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* Close Button */
+.tab-close-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 2px;
+  opacity: 0;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.editor-tab:hover .tab-close-button {
+  opacity: 0.7;
+}
+
+.tab-close-button:hover {
+  opacity: 1;
+  background-color: var(--color-button-close-hover, #e81123);
+  color: white;
+}
+
+.editor-tab.active .tab-close-button {
+  opacity: 0.7;
+}
+
+/* Tab Actions */
+.tab-actions {
+  display: flex;
+  align-items: center;
+  border-left: 1px solid var(--color-border, #3e3e42);
+  height: 100%;
+}
+
+.tab-action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 100%;
+  background: none;
+  border: none;
+  color: var(--color-text, #cccccc);
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.15s ease;
+}
+
+.tab-action-button:hover {
+  background-color: var(--color-button-hover, #2a2d2e);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .editor-tab {
+    min-width: 100px;
+    max-width: 150px;
+    padding: 0 8px;
+  }
+  
+  .tab-name {
+    font-size: 12px;
+  }
+  
+  .tab-scroll-button {
+    width: 24px;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .editor-tab {
+    border: 1px solid var(--color-border, #3e3e42);
+  }
+  
+  .editor-tab.active {
+    border: 2px solid var(--color-accent, #0e639c);
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .editor-tab,
+  .tab-close-button,
+  .file-icon,
+  .dirty-dot {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Focus Styles for Accessibility */
+.editor-tab:focus {
+  outline: 2px solid var(--color-focus, #0078d4);
+  outline-offset: -2px;
+}
+
+.tab-close-button:focus {
+  outline: 1px solid var(--color-focus, #0078d4);
+  outline-offset: 1px;
+}
+
+/* Light Theme Overrides */
+[data-theme="light"] {
+  --color-tabs-bg: #f3f3f3;
+  --color-tab-inactive-bg: #ececec;
+  --color-tab-inactive-text: #6f6f6f;
+  --color-tab-hover-bg: #e8e8e8;
+  --color-tab-hover-text: #383838;
+  --color-tab-active-bg: #ffffff;
+  --color-tab-active-text: #383838;
+  --color-border: #e5e5e5;
+  --color-accent: #0078d4;
+  --color-button-hover: #e8e8e8;
+  --color-button-close-hover: #c42b1c;
+  --color-drag-over: #cce7ff;
+  --color-modified: #ca5010;
+  --color-text: #383838;
+  --color-text-secondary: #717171;
+  --color-icon: #424242;
+  --color-c: #0078d4;
+  --color-cpp: #d83b01;
+  --color-header: #6264a7;
+  --color-javascript: #ca5010;
+  --color-python: #0078d4;
+  --color-markdown: #0078d4;
+  --color-focus: #0078d4;
+}
+
+/* Print Styles */
+@media print {
+  .editor-tabs {
+    display: none;
+  }
+}
