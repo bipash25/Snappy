@@ -10,9 +10,11 @@ import Toolbar from './components/Toolbar/Toolbar';
 import StatusBar from './components/StatusBar/StatusBar';
 import TemplateSelector from './components/TemplateSelector/TemplateSelector';
 import NotificationSystem from './components/NotificationSystem/NotificationSystem';
+import Settings from './components/Settings/Settings';
 import useKeyboardShortcuts from './hooks/useKeyboardShortcuts';
 import useNotifications from './hooks/useNotifications';
 import useAutoSave from './hooks/useAutoSave';
+import devLogger from './utils/devLogger';
 import { invoke } from '@tauri-apps/api/core';
 import { open, save } from '@tauri-apps/plugin-dialog';
 
@@ -30,9 +32,65 @@ function App() {
   const editorRef = useRef(null);
   const { notifications, removeNotification, success, error, warning, info } = useNotifications();
   
-  // Auto-save settings
-  const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
-  const [autoSaveInterval, setAutoSaveInterval] = useState(30000); // 30 seconds
+  // Settings and configuration
+  const [settings, setSettings] = useState({
+    fontSize: 14,
+    fontFamily: 'Consolas, Monaco, "Courier New", monospace',
+    tabSize: 4,
+    insertSpaces: true,
+    wordWrap: 'on',
+    minimap: false,
+    lineNumbers: true,
+    theme: 'vs-dark',
+    autoDetectTheme: true,
+    cCompiler: 'gcc',
+    cppCompiler: 'g++',
+    pythonInterpreter: 'python',
+    nodeExecutable: 'node',
+    javaCompiler: 'javac',
+    javaRuntime: 'java',
+    customCompilerPaths: {},
+    compilationFlags: {
+      c: ['-Wall', '-Wextra', '-std=c11'],
+      cpp: ['-Wall', '-Wextra', '-std=c++17'],
+      java: ['-cp', '.'],
+      rust: ['--edition', '2021'],
+      go: ['-v']
+    },
+    autoSave: true,
+    autoSaveInterval: 30000,
+    enableLogging: false,
+    logLevel: 'info',
+    terminalFontSize: 12,
+    terminalScrollback: 1000,
+    clearTerminalOnRun: false,
+    defaultLanguage: 'c',
+    fileExtensionMapping: {
+      '.c': 'c',
+      '.cpp': 'cpp',
+      '.cc': 'cpp',
+      '.cxx': 'cpp',
+      '.h': 'c',
+      '.hpp': 'cpp',
+      '.py': 'python',
+      '.js': 'javascript',
+      '.ts': 'typescript',
+      '.java': 'java',
+      '.rs': 'rust',
+      '.go': 'go',
+      '.html': 'html',
+      '.css': 'css',
+      '.json': 'json',
+      '.md': 'markdown',
+      '.txt': 'plaintext'
+    }
+  });
+  
+  const [showSettings, setShowSettings] = useState(false);
+  
+  // Editor state
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
   
   // Auto-save hook
   const { performAutoSave, isAutoSaveActive } = useAutoSave(
@@ -40,9 +98,20 @@ function App() {
     openFiles,
     setOpenFiles,
     setActiveFile,
-    autoSaveEnabled,
-    autoSaveInterval
+    settings.autoSave,
+    settings.autoSaveInterval
   );
+  
+  // Initialize development logging
+  useEffect(() => {
+    devLogger.setEnabled(settings.enableLogging);
+    if (settings.enableLogging) {
+      devLogger.info('APP_INITIALIZED', {
+        theme: settings.theme,
+        autoSave: settings.autoSave
+      });
+    }
+  }, [settings.enableLogging]);
 
   // Handle file opening
   const handleOpenFile = async (filePath) => {
@@ -197,6 +266,9 @@ function App() {
       if (model) {
         setLineCount(model.getLineCount());
       }
+      
+      // Update undo/redo state
+      updateUndoRedoState(editor);
     });
     
     // Initial line count
@@ -204,58 +276,164 @@ function App() {
     if (model) {
       setLineCount(model.getLineCount());
     }
+    
+    // Initial undo/redo state
+    updateUndoRedoState(editor);
   };
 
-  // Handle compilation
+  // Update undo/redo state
+  const updateUndoRedoState = (editor) => {
+    if (editor && editor.getModel()) {
+      const model = editor.getModel();
+      setCanUndo(model.canUndo());
+      setCanRedo(model.canRedo());
+    }
+  };
+
+  // Editor operations
+  const handleUndo = () => {
+    if (editorRef.current && canUndo) {
+      editorRef.current.trigger('keyboard', 'undo', null);
+      updateUndoRedoState(editorRef.current);
+      devLogger.logUserAction('EDITOR_UNDO');
+    }
+  };
+
+  const handleRedo = () => {
+    if (editorRef.current && canRedo) {
+      editorRef.current.trigger('keyboard', 'redo', null);
+      updateUndoRedoState(editorRef.current);
+      devLogger.logUserAction('EDITOR_REDO');
+    }
+  };
+
+  const handleCopy = () => {
+    if (editorRef.current) {
+      editorRef.current.trigger('keyboard', 'editor.action.clipboardCopyAction', null);
+      devLogger.logUserAction('EDITOR_COPY');
+    }
+  };
+
+  const handleCut = () => {
+    if (editorRef.current) {
+      editorRef.current.trigger('keyboard', 'editor.action.clipboardCutAction', null);
+      updateUndoRedoState(editorRef.current);
+      devLogger.logUserAction('EDITOR_CUT');
+    }
+  };
+
+  const handlePaste = () => {
+    if (editorRef.current) {
+      editorRef.current.trigger('keyboard', 'editor.action.clipboardPasteAction', null);
+      updateUndoRedoState(editorRef.current);
+      devLogger.logUserAction('EDITOR_PASTE');
+    }
+  };
+
+  // Settings management
+  const handleSettingsChange = (newSettings) => {
+    setSettings(newSettings);
+    devLogger.logUserAction('SETTINGS_UPDATED', {
+      changedKeys: Object.keys(newSettings)
+    });
+  };
+
+  const handleOpenSettings = () => {
+    setShowSettings(true);
+    devLogger.logUserAction('SETTINGS_OPENED');
+  };
+
+  const handleCloseSettings = () => {
+    setShowSettings(false);
+    devLogger.logUserAction('SETTINGS_CLOSED');
+  };
+
+  // Handle compilation with multi-language support
   const handleCompile = async () => {
     if (!activeFile || activeFile.path === 'untitled') {
       const message = 'Please save the file before compiling.';
       warning(message, 'Compilation Warning');
       setTerminalOutput(prev => prev + '\n' + message);
       setCompilationStatus('error');
+      devLogger.logUserAction('COMPILE_FAILED', { reason: 'File not saved' });
       return;
     }
 
     setIsCompiling(true);
     setCompilationStatus('compiling');
     info('Starting compilation...', 'Compiling');
-    setTerminalOutput(prev => prev + '\n\n========== Compiling ==========\n');
+    
+    if (settings.clearTerminalOnRun) {
+      setTerminalOutput('========== Compiling ==========\n');
+    } else {
+      setTerminalOutput(prev => prev + '\n\n========== Compiling ==========\n');
+    }
+
+    devLogger.logUserAction('COMPILE_START', {
+      language: activeFile.language,
+      file: activeFile.path
+    });
 
     try {
-      const result = await invoke('compile_cpp', {
+      const compilerSettings = {
+        compilerPaths: settings.customCompilerPaths,
+        flags: settings.compilationFlags,
+        language: activeFile.language
+      };
+
+      const result = await invoke('compile_multi_language', {
         sourcePath: activeFile.path,
-        compilerPath: null // Will use system gcc/g++
+        language: activeFile.language,
+        settings: compilerSettings
       });
 
       if (result.success) {
         setCompilationStatus('success');
         success('Compilation successful!', 'Build Success');
         setTerminalOutput(prev => prev + 'Compilation successful!\n');
-        if (result.stdout) {
-          setTerminalOutput(prev => prev + result.stdout);
+        
+        if (result.stdout && result.stdout.trim()) {
+          setTerminalOutput(prev => prev + result.stdout + '\n');
         }
         
-        // Run the executable
+        // Run the executable for compiled languages
         if (result.executable_path) {
           setTerminalOutput(prev => prev + '\n========== Running ==========\n');
           try {
-            const output = await invoke('run_executable', { path: result.executable_path });
+            const output = await invoke('run_executable', {
+              path: result.executable_path
+            });
             setTerminalOutput(prev => prev + output);
+            devLogger.logUserAction('EXECUTE_SUCCESS', { executable: result.executable_path });
           } catch (execError) {
             setCompilationStatus('error');
             error(`Error running executable: ${execError}`, 'Execution Error');
             setTerminalOutput(prev => prev + `\nError running executable: ${execError}`);
+            devLogger.logUserAction('EXECUTE_FAILED', { error: execError.toString() });
           }
         }
+        
+        devLogger.logUserAction('COMPILE_SUCCESS', {
+          language: activeFile.language,
+          hasExecutable: !!result.executable_path
+        });
       } else {
         setCompilationStatus('error');
         error('Compilation failed. Check terminal for details.', 'Build Error');
-        setTerminalOutput(prev => prev + 'Compilation failed:\n' + result.stderr);
+        setTerminalOutput(prev => prev + 'Compilation failed:\n' + (result.stderr || 'Unknown error'));
+        devLogger.logUserAction('COMPILE_FAILED', {
+          language: activeFile.language,
+          error: result.stderr
+        });
       }
     } catch (compileError) {
       setCompilationStatus('error');
       error(`Compilation error: ${compileError}`, 'Build Error');
       setTerminalOutput(prev => prev + `\nError: ${compileError}`);
+      devLogger.logUserAction('COMPILE_ERROR', {
+        language: activeFile.language,
+        error: compileError.toString()
+      });
     } finally {
       setIsCompiling(false);
       setTerminalOutput(prev => prev + '\n========== Done ==========\n');
@@ -339,28 +517,12 @@ function App() {
     onToggleTheme: handleToggleTheme,
     onCloseTab: handleCloseTab,
     activeFile: activeFile,
-    // Placeholder functions for future features
-    onFind: () => console.log('Find not implemented yet'),
-    onUndo: () => console.log('Undo not implemented yet'),
-    onRedo: () => console.log('Redo not implemented yet'),
-    onCopy: () => {
-      if (activeFile && window.getSelection) {
-        document.execCommand('copy');
-      }
-    },
-    onCut: () => {
-      if (activeFile && window.getSelection) {
-        document.execCommand('cut');
-      }
-    },
-    onPaste: () => {
-      if (activeFile && navigator.clipboard) {
-        navigator.clipboard.readText().then(text => {
-          // This will be handled by Monaco editor
-          console.log('Paste operation');
-        });
-      }
-    }
+    onFind: () => console.log('Find not implemented yet'), // TODO: Implement find/replace
+    onUndo: handleUndo,
+    onRedo: handleRedo,
+    onCopy: handleCopy,
+    onCut: handleCut,
+    onPaste: handlePaste
   });
 
   return (
@@ -371,9 +533,18 @@ function App() {
         onSaveFile={handleSaveFile}
         onCompile={handleCompile}
         onToggleTheme={handleToggleTheme}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        onCopy={handleCopy}
+        onCut={handleCut}
+        onPaste={handlePaste}
+        onSettings={handleOpenSettings}
         isCompiling={isCompiling}
         theme={theme}
         shortcuts={shortcuts}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        hasActiveFile={!!activeFile}
       />
       
       <div className="main-content">
@@ -403,18 +574,18 @@ function App() {
                       value={activeFile.content}
                       onChange={handleEditorChange}
                       onMount={handleEditorDidMount}
-                      theme={theme}
+                      theme={settings.theme}
                       options={{
-                        minimap: { enabled: false },
-                        fontSize: 14,
-                        fontFamily: 'Consolas, Monaco, "Courier New", monospace',
-                        wordWrap: 'on',
+                        minimap: { enabled: settings.minimap },
+                        fontSize: settings.fontSize,
+                        fontFamily: settings.fontFamily,
+                        wordWrap: settings.wordWrap,
                         automaticLayout: true,
                         scrollBeyondLastLine: false,
                         renderWhitespace: 'selection',
-                        tabSize: 4,
-                        insertSpaces: true,
-                        lineNumbers: 'on',
+                        tabSize: settings.tabSize,
+                        insertSpaces: settings.insertSpaces,
+                        lineNumbers: settings.lineNumbers ? 'on' : 'off',
                         folding: true,
                         lineDecorationsWidth: 10,
                         lineNumbersMinChars: 3,
@@ -471,6 +642,15 @@ function App() {
         <TemplateSelector
           onClose={() => setShowTemplateSelector(false)}
           onTemplateSelect={handleTemplateSelect}
+        />
+      )}
+
+      {/* Settings Modal */}
+      {showSettings && (
+        <Settings
+          settings={settings}
+          onSettingsChange={handleSettingsChange}
+          onClose={handleCloseSettings}
         />
       )}
 

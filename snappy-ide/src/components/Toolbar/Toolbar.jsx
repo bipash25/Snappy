@@ -19,21 +19,24 @@ import {
 } from 'lucide-react';
 import './Toolbar.css';
 
-const Toolbar = ({ 
-  onNewFile, 
-  onOpenFile, 
-  onSaveFile, 
-  onCompile, 
-  onToggleTheme, 
-  isCompiling, 
-  theme,
-  canUndo = false,
-  canRedo = false,
+const Toolbar = ({
+  onNewFile,
+  onOpenFile,
+  onSaveFile,
+  onCompile,
+  onToggleTheme,
   onUndo,
   onRedo,
   onCopy,
   onCut,
   onPaste,
+  onSettings,
+  isCompiling,
+  theme,
+  shortcuts,
+  canUndo = false,
+  canRedo = false,
+  hasActiveFile = false,
   onFind
 }) => {
   const [showMoreMenu, setShowMoreMenu] = useState(false);
@@ -85,7 +88,7 @@ const Toolbar = ({
         <button
           className="toolbar-button icon-only"
           onClick={onUndo}
-          disabled={!canUndo}
+          disabled={!canUndo || !hasActiveFile}
           title="Undo (Ctrl+Z)"
         >
           <Undo size={16} />
@@ -94,7 +97,7 @@ const Toolbar = ({
         <button
           className="toolbar-button icon-only"
           onClick={onRedo}
-          disabled={!canRedo}
+          disabled={!canRedo || !hasActiveFile}
           title="Redo (Ctrl+Y)"
         >
           <Redo size={16} />
@@ -105,6 +108,7 @@ const Toolbar = ({
         <button
           className="toolbar-button icon-only"
           onClick={onCut}
+          disabled={!hasActiveFile}
           title="Cut (Ctrl+X)"
         >
           <Scissors size={16} />
@@ -113,6 +117,7 @@ const Toolbar = ({
         <button
           className="toolbar-button icon-only"
           onClick={onCopy}
+          disabled={!hasActiveFile}
           title="Copy (Ctrl+C)"
         >
           <Copy size={16} />
@@ -121,6 +126,7 @@ const Toolbar = ({
         <button
           className="toolbar-button icon-only"
           onClick={onPaste}
+          disabled={!hasActiveFile}
           title="Paste (Ctrl+V)"
         >
           <Clipboard size={16} />
@@ -131,6 +137,7 @@ const Toolbar = ({
         <button
           className="toolbar-button icon-only"
           onClick={onFind}
+          disabled={!hasActiveFile}
           title="Find (Ctrl+F)"
         >
           <Search size={16} />
@@ -189,7 +196,7 @@ const Toolbar = ({
             <>
               <div className="menu-overlay" onClick={closeMoreMenu} />
               <div className="more-menu">
-                <div className="menu-item" onClick={() => { /* Handle settings */; closeMoreMenu(); }}>
+                <div className="menu-item" onClick={() => { onSettings(); closeMoreMenu(); }}>
                   <Settings size={14} />
                   <span>Settings</span>
                   <span className="menu-shortcut">Ctrl+,</span>

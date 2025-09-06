@@ -133,6 +133,231 @@ fn create_directory(path: String) -> Result<(), String> {
     fs::create_dir_all(&path).map_err(|e| format!("Failed to create directory: {}", e))
 }
 
+// Multi-language compilation
+#[tauri::command]
+fn compile_multi_language(
+    source_path: String,
+    language: String,
+    compiler_path: Option<String>,
+    flags: Vec<String>
+) -> Result<CompileResult, String> {
+    let source = Path::new(&source_path);
+    
+    match language.as_str() {
+        "c" | "cpp" => compile_c_cpp(source_path, compiler_path, flags),
+        "python" => run_python(source_path, compiler_path),
+        "javascript" | "js" => run_javascript(source_path, compiler_path),
+        "java" => compile_java(source_path, compiler_path, flags),
+        "rust" => compile_rust(source_path, compiler_path, flags),
+        "go" => compile_go(source_path, compiler_path, flags),
+        _ => Err(format!("Unsupported language: {}", language))
+    }
+}
+
+// Enhanced C/C++ compilation
+fn compile_c_cpp(source_path: String, compiler_path: Option<String>, flags: Vec<String>) -> Result<CompileResult, String> {
+    let source = Path::new(&source_path);
+    let output_path = source.with_extension(if cfg!(windows) { "exe" } else { "" });
+    
+    let compiler = if let Some(path) = compiler_path {
+        path
+    } else {
+        let extension = source.extension().and_then(|s| s.to_str()).unwrap_or("");
+        match extension {
+            "c" => "gcc".to_string(),
+            "cpp" | "cc" | "cxx" => "g++".to_string(),
+            _ => "gcc".to_string(),
+        }
+    };
+    
+    let mut args = vec![&source_path, "-o", output_path.to_str().unwrap()];
+    let flag_refs: Vec<&str> = flags.iter().map(|s| s.as_str()).collect();
+    args.extend(flag_refs);
+    
+    let output = Command::new(&compiler)
+        .args(&args)
+        .output()
+        .map_err(|e| format!("Failed to execute compiler '{}': {}. Make sure it's installed and in PATH.", compiler, e))?;
+    
+    Ok(CompileResult {
+        success: output.status.success(),
+        stdout: String::from_utf8_lossy(&output.stdout).to_string(),
+        stderr: String::from_utf8_lossy(&output.stderr).to_string(),
+        executable_path: if output.status.success() {
+            Some(output_path.to_string_lossy().to_string())
+        } else {
+            None
+        },
+    })
+}
+
+// Python execution
+fn run_python(source_path: String, interpreter_path: Option<String>) -> Result<CompileResult, String> {
+    let python = interpreter_path.unwrap_or_else(|| "python".to_string());
+    
+    let output = Command::new(&python)
+        .args(&[&source_path])
+        .output()
+        .map_err(|e| format!("Failed to execute Python interpreter '{}': {}. Make sure Python is installed and in PATH.", python, e))?;
+    
+    Ok(CompileResult {
+        success: output.status.success(),
+        stdout: String::from_utf8_lossy(&output.stdout).to_string(),
+        stderr: String::from_utf8_lossy(&output.stderr).to_string(),
+        executable_path: None, // Python scripts don't produce executables
+    })
+}
+
+// JavaScript/Node.js execution
+fn run_javascript(source_path: String, node_path: Option<String>) -> Result<CompileResult, String> {
+    let node = node_path.unwrap_or_else(|| "node".to_string());
+    
+    let output = Command::new(&node)
+        .args(&[&source_path])
+        .output()
+        .map_err(|e| format!("Failed to execute Node.js '{}': {}. Make sure Node.js is installed and in PATH.", node, e))?;
+    
+    Ok(CompileResult {
+        success: output.status.success(),
+        stdout: String::from_utf8_lossy(&output.stdout).to_string(),
+        stderr: String::from_utf8_lossy(&output.stderr).to_string(),
+        executable_path: None,
+    })
+}
+
+// Java compilation and execution
+fn compile_java(source_path: String, compiler_path: Option<String>, flags: Vec<String>) -> Result<CompileResult, String> {
+    let source = Path::new(&source_path);
+    let javac = compiler_path.unwrap_or_else(|| "javac".to_string());
+    
+    // Compile first
+    let mut compile_args = vec![&source_path];
+    let flag_refs: Vec<&str> = flags.iter().map(|s| s.as_str()).collect();
+    compile_args.extend(flag_refs);
+    
+    let compile_output = Command::new(&javac)
+        .args(&compile_args)
+        .output()
+        .map_err(|e| format!("Failed to execute Java compiler '{}': {}. Make sure JDK is installed and in PATH.", javac, e))?;
+    
+    if !compile_output.status.success() {
+        return Ok(CompileResult {
+            success: false,
+            stdout: String::from_utf8_lossy(&compile_output.stdout).to_string(),
+            stderr: String::from_utf8_lossy(&compile_output.stderr).to_string(),
+            executable_path: None,
+        });
+    }
+    
+    // Run the compiled class
+    let class_name = source.file_stem().unwrap().to_str().unwrap();
+    let parent_dir = source.parent().unwrap().to_str().unwrap();
+    
+    let run_output = Command::new("java")
+        .args(&["-cp", parent_dir, class_name])
+        .output()
+        .map_err(|e| format!("Failed to execute Java runtime: {}", e))?;
+    
+    let mut stdout = String::from_utf8_lossy(&compile_output.stdout).to_string();
+    stdout.push_str(&String::from_utf8_lossy(&run_output.stdout));
+    
+    let mut stderr = String::from_utf8_lossy(&compile_output.stderr).to_string();
+    stderr.push_str(&String::from_utf8_lossy(&run_output.stderr));
+    
+    Ok(CompileResult {
+        success: run_output.status.success(),
+        stdout,
+        stderr,
+        executable_path: None,
+    })
+}
+
+// Rust compilation
+fn compile_rust(source_path: String, compiler_path: Option<String>, flags: Vec<String>) -> Result<CompileResult, String> {
+    let source = Path::new(&source_path);
+    let output_path = source.with_extension(if cfg!(windows) { "exe" } else { "" });
+    let rustc = compiler_path.unwrap_or_else(|| "rustc".to_string());
+    
+    let mut args = vec![&source_path, "-o", output_path.to_str().unwrap()];
+    let flag_refs: Vec<&str> = flags.iter().map(|s| s.as_str()).collect();
+    args.extend(flag_refs);
+    
+    let output = Command::new(&rustc)
+        .args(&args)
+        .output()
+        .map_err(|e| format!("Failed to execute Rust compiler '{}': {}. Make sure Rust is installed and in PATH.", rustc, e))?;
+    
+    Ok(CompileResult {
+        success: output.status.success(),
+        stdout: String::from_utf8_lossy(&output.stdout).to_string(),
+        stderr: String::from_utf8_lossy(&output.stderr).to_string(),
+        executable_path: if output.status.success() {
+            Some(output_path.to_string_lossy().to_string())
+        } else {
+            None
+        },
+    })
+}
+
+// Go compilation
+fn compile_go(source_path: String, compiler_path: Option<String>, flags: Vec<String>) -> Result<CompileResult, String> {
+    let source = Path::new(&source_path);
+    let output_path = source.with_extension(if cfg!(windows) { "exe" } else { "" });
+    let go_cmd = compiler_path.unwrap_or_else(|| "go".to_string());
+    
+    let mut args = vec!["build", "-o", output_path.to_str().unwrap()];
+    let flag_refs: Vec<&str> = flags.iter().map(|s| s.as_str()).collect();
+    args.extend(flag_refs);
+    args.push(&source_path);
+    
+    let output = Command::new(&go_cmd)
+        .args(&args)
+        .output()
+        .map_err(|e| format!("Failed to execute Go compiler '{}': {}. Make sure Go is installed and in PATH.", go_cmd, e))?;
+    
+    Ok(CompileResult {
+        success: output.status.success(),
+        stdout: String::from_utf8_lossy(&output.stdout).to_string(),
+        stderr: String::from_utf8_lossy(&output.stderr).to_string(),
+        executable_path: if output.status.success() {
+            Some(output_path.to_string_lossy().to_string())
+        } else {
+            None
+        },
+    })
+}
+
+// Development logging (only in debug builds)
+#[tauri::command]
+fn log_dev_action(action: String, details: String) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    {
+        use std::fs::OpenOptions;
+        use std::io::Write;
+        use std::time::SystemTime;
+        
+        let timestamp = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        
+        let log_entry = format!("[{}] ACTION: {} | DETAILS: {}\n", timestamp, action, details);
+        
+        if let Ok(mut file) = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open("snappy-ide-dev.log")
+        {
+            let _ = file.write_all(log_entry.as_bytes());
+        }
+        
+        // Also log to console in debug mode
+        println!("[DEV LOG] {}: {}", action, details);
+    }
+    
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -148,9 +373,11 @@ pub fn run() {
             delete_file,
             list_directory,
             compile_cpp,
+            compile_multi_language,
             run_executable,
             path_exists,
-            create_directory
+            create_directory,
+            log_dev_action
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
